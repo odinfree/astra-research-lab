@@ -1,0 +1,11 @@
+# Keep local work and secrets outside template history.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+__pycache__/
+.venv/
+.lake/
+.lab-runs/

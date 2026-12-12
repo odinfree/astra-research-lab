@@ -1,0 +1,3 @@
+# Applies only inside a trusted checkout of this template.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"

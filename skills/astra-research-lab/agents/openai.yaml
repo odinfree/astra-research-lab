@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Research Lab"
+  short_description: "Explore hard problems and independently verify results"
+  default_prompt: "Use $astra-research-lab to state the claim, look for counterexamples, and produce a reproducible check."
