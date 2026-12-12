@@ -4,6 +4,14 @@ A reusable Codex workflow for taking a hard question from a conjecture to
 evidence someone else can check. Start with a precise claim. Try to break
 it. Build the smallest useful proof or program, then replay it independently.
 
+## Inspiration
+
+**Bartosz Naskręcki** ([@nasqret](https://x.com/nasqret)) inspired this project
+with [his thread on using Astra for mathematical research](https://x.com/nasqret/status/2131573014814941624).
+His account of exploring ideas with Astra and checking proofs in Lean shaped
+how we designed the workflow. The Codex template, agent roles and worked
+examples are our own implementation.
+
 ## Start a project
 
 **New repository** · On the [template page](https://github.com/odinfree/astra-research-lab/generate),
