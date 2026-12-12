@@ -8,10 +8,16 @@ it. Build the smallest useful proof or program, then replay it independently.
 
 **New repository** · On the [template page](https://github.com/odinfree/astra-research-lab/generate),
 choose **Private** for the new repository. Clone it, review its Codex settings,
-and open it in Codex. The project [AGENTS.md](AGENTS.md) directs research
+and open it in Codex. Project settings apply in a trusted checkout.
+The project [AGENTS.md](AGENTS.md) directs research
 tasks to the bundled [workflow](skills/astra-research-lab/SKILL.md).
 Add your domain, trusted checker, dependencies and limits to the project
 instructions. Keep unreviewed results in `.lab-runs/` locally.
+
+For a first task in a new clone, ask **“Use Astra Research Lab to check
+the claim in examples/cubes/claim.md. Give me one way the result could
+look correct but be wrong.”** This works through the repository instructions
+without a personal skill installation.
 
 **Existing repositories** · Install once per machine from a trusted, stable
 checkout of the original template. Python 3.9+ and symlink support are required.
@@ -51,10 +57,12 @@ checkout before moving or deleting it.
 | Search small cases, find counterexamples, replay | `lab_luna` | GPT-6 Luna |
 
 The trusted project configuration selects Astra at `xhigh`. The personal
-installer leaves the user's default model unchanged. Delegation requires
-authorization. A single agent can carry out the work and record that a
-separate review is pending. The workflow grants no permission to spend,
-publish, submit or run scheduled jobs.
+installer leaves the user's default model unchanged. The `$astra-research-lab`
+shortcut comes from the personal installation. If a client omits named roles,
+use the [model IDs](skills/astra-research-lab/SKILL.md#decide-who-owns-the-next-step)
+when delegation is authorized and supported. A single agent can carry out
+the work and record that a separate review is pending. The workflow grants
+no permission to spend, publish, submit or run scheduled jobs.
 
 Use the [research record](skills/astra-research-lab/references/record.md)
 to hand over a long investigation. Its optional SHA-256 manifest binds the
