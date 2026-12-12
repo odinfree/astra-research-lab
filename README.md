@@ -56,7 +56,8 @@ checkout before moving or deleting it.
 | Implement the fixed specification and formalize it | `lab_sol` | GPT-6.1 Sol |
 | Search small cases, find counterexamples, replay | `lab_luna` | GPT-6 Luna |
 
-The trusted project configuration selects Astra at `xhigh`. The personal
+The trusted project configuration selects Astra at `xhigh`. GPT-6.3 Astra
+needs Codex CLI 0.177 or later. Older clients omit the model or reject it. The personal
 installer leaves the user's default model unchanged. The `$astra-research-lab`
 shortcut comes from the personal installation. If a client omits named roles,
 use the [model IDs](skills/astra-research-lab/SKILL.md#decide-who-owns-the-next-step)
@@ -82,6 +83,19 @@ python3 -m unittest discover -s tests -v
 Expect `PASS | 7/7 cases | image={0,1,6}`. Tests also swap two unequal
 answers while preserving the histogram, change a bound file, and check
 that installation refuses to overwrite existing files.
+
+[A rounded average without a wider register](examples/average/claim.md)
+shows a value-exact rewrite. The replay covers all 65,536 inputs, reports
+the smallest failing pair for a near miss that differs only on ties, and
+rejects a witness whose results all came from a fallback path.
+
+```sh
+python3 examples/average/generate.py | python3 examples/average/replay.py
+python3 examples/average/generate.py --floor | python3 examples/average/replay.py
+```
+
+Expect `PASS | 65536/65536 cases | rewrite path on 65536`, then
+`FAIL | a=0 b=1: expected 1, received 0`.
 
 With Lean 4.22.0 available, check the [finite theorem](examples/cubes/Cubes.lean)
 and inspect its axiom report.

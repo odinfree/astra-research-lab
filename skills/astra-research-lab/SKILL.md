@@ -25,7 +25,9 @@ owner per phase. Use the current agent for work it can perform directly.
 
 Only delegate when authorized. Use the named role if available, otherwise
 specify its model explicitly. For a model override, use a fresh context
-(`fork_turns="none"` where supported). Provide the exact question, allowed
+(`fork_turns="none"` where supported). Record the model that actually served
+the work. If the requested model is unavailable, say so before continuing on
+another one. Provide the exact question, allowed
 paths, inputs, budget, stop condition and required evidence. Reserve verification
 for a separate attempt by someone who did not produce the candidate. Never
 silently upgrade to a costlier model. If working alone, describe the check you
@@ -46,7 +48,10 @@ ran and keep independent review pending.
 4. For a value-exact optimization, identify what can change on each call.
    Prove equivalence under the actual machine semantics, including rounding,
    ties and state updates. Use the unchanged reference for differential tests.
-   Separate counts, predicted savings and measured performance.
+   Separate counts, predicted savings and measured performance. A count
+   or an estimate justifies a measurement. Only a measurement on the target
+   justifies building on the result. Count on the artifact that executes,
+   such as generated source or compiled code. A stand-in can count differently.
 5. Implement the smallest witness or proof in scope. Preserve the candidate,
    original statement, inputs, tool versions, exact commands and output.
    For a multi-file handoff, use the optional [file manifest](references/record.md#bind-the-files)
@@ -59,6 +64,15 @@ ran and keep independent review pending.
   theorem type and `#print axioms` output. Reject admitted steps, placeholders
   and unapproved axioms. Establish that the formal statement matches the
   original question. If the required checker cannot run, state what remains.
+- Show that the new path ran. A rewrite behind a runtime check can fall back
+  to the reference and pass every equivalence test without executing. Record
+  a counter, probe or trace from the checked run. A pass on the fallback
+  establishes nothing about the rewrite.
+- Calibrate an instrument before reading it. Measure a difference whose true
+  size is known on the target, with the pass range written down first. An
+  instrument that fails calibration can support a sign or a veto at most.
+  Write the keep, drop and repeat thresholds before each measurement, and the
+  units beside every number.
 - Give a fresh verifier the original claim, fixed inputs, artifact and acceptance
   criteria. Have them derive an independent expectation or use the trusted
   checker in a clean workspace. Compare actual results and run a negative
@@ -67,3 +81,10 @@ ran and keep independent review pending.
   coverage, checking method, independence and remaining gap. Separate
   conjectures, bounded results and formal proofs. A successful replay says
   nothing about novelty. Never promote a result beyond the evidence.
+
+## Long runs
+
+Keep one append-only ledger per claim. Before each check, write the result
+that would end the line of work. Report when a result changes the decision.
+Skip progress notes. Hand over through the research record before the context
+is half full, then continue in a fresh session from that record.

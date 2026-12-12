@@ -13,6 +13,7 @@ import install
 
 ROOT = Path(__file__).resolve().parents[1]
 CUBES = ROOT / "examples" / "cubes"
+AVERAGE = ROOT / "examples" / "average"
 MANIFEST = ROOT / "skills" / "astra-research-lab" / "scripts" / "manifest.py"
 
 
@@ -37,6 +38,27 @@ class ExampleTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 replay = invoke(CUBES / "replay.py", stdin=json.dumps(bad))
                 self.assertNotEqual(replay.returncode, 0)
+
+
+class ExactRewriteTests(unittest.TestCase):
+    def test_rewrite_matches_reference_on_every_input(self):
+        table = invoke(AVERAGE / "generate.py")
+        self.assertEqual(table.returncode, 0, table.stderr)
+        replay = invoke(AVERAGE / "replay.py", stdin=table.stdout)
+        self.assertEqual(replay.returncode, 0, replay.stderr)
+        self.assertIn("65536/65536", replay.stdout)
+
+    def test_tie_bug_is_caught_with_smallest_witness(self):
+        table = invoke(AVERAGE / "generate.py", "--floor")
+        replay = invoke(AVERAGE / "replay.py", stdin=table.stdout)
+        self.assertNotEqual(replay.returncode, 0)
+        self.assertIn("a=0 b=1", replay.stderr)
+
+    def test_unused_path_is_reported(self):
+        table = invoke(AVERAGE / "generate.py", "--fallback")
+        replay = invoke(AVERAGE / "replay.py", stdin=table.stdout)
+        self.assertNotEqual(replay.returncode, 0)
+        self.assertIn("never ran", replay.stderr)
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -66,8 +88,13 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual((self.work / "files.json").read_bytes(), saved)
         self.manifest("freeze", "new.json", "artifact")
         self.manifest("check", "new.json", "--sha256", digest, ok=False)
-        self.artifact.unlink()
         self.manifest("check", "new.json", ok=False)
+        proc = invoke(MANIFEST, "check", "new.json", "--unbound", cwd=self.work)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue(proc.stdout.startswith("check UNBOUND"), proc.stdout)
+        self.manifest("check", "new.json", "--unbound", "--sha256", digest, ok=False)
+        self.artifact.unlink()
+        self.manifest("check", "new.json", "--unbound", ok=False)
 
     def test_reject_escape_and_duplicates(self):
         outside = self.root / "outside"
@@ -77,7 +104,7 @@ class WorkspaceTests(unittest.TestCase):
             self.manifest("freeze", "files.json", *paths, ok=False)
         for raw in ('{}', '{"artifact":"a","artifact":"b"}', 'invalid'):
             (self.work / "bad.json").write_text(raw, encoding="utf-8")
-            self.manifest("check", "bad.json", ok=False)
+            self.manifest("check", "bad.json", "--unbound", ok=False)
 
     def test_install_repeat_remove_preserves_unrelated_file(self):
         with contextlib.redirect_stdout(io.StringIO()):
