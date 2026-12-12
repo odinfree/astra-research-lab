@@ -48,7 +48,10 @@ def freeze(path, names):
     return len(bound)
 
 
-def check(path, expected):
+def check(path, expected, unbound=False):
+    if (expected is None) != unbound:
+        raise ValueError("pass --sha256 with a trusted digest, or --unbound "
+                         "to compare the files with the manifest alone")
     if not path.is_file():
         raise ValueError("manifest must be a regular file")
     data = path.read_bytes()
@@ -72,12 +75,17 @@ def main():
     verify = modes.add_parser("check")
     verify.add_argument("manifest")
     verify.add_argument("--sha256", help="expected digest from a separate trusted record")
+    verify.add_argument("--unbound", action="store_true",
+                        help="no trusted digest: detects changed files, not a changed manifest")
     args = parser.parse_args()
     try:
         path = local(args.manifest)
-        count = (freeze(path, args.files) if args.mode == "freeze"
-                 else check(path, args.sha256))
-        print(f"{args.mode} OK | files={count} | manifest_sha256={digest(path)}")
+        if args.mode == "freeze":
+            count, label = freeze(path, args.files), "freeze OK"
+        else:
+            count = check(path, args.sha256, args.unbound)
+            label = "check UNBOUND" if args.unbound else "check OK"
+        print(f"{label} | files={count} | manifest_sha256={digest(path)}")
     except (ValueError, OSError) as exc:
         parser.exit(1, f"{exc}\n")
 
