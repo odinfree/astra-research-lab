@@ -60,6 +60,25 @@ class ExactRewriteTests(unittest.TestCase):
         self.assertNotEqual(replay.returncode, 0)
         self.assertIn("never ran", replay.stderr)
 
+    def test_partial_rewrite_cannot_claim_full_coverage(self):
+        data = json.loads(invoke(AVERAGE / "generate.py").stdout)
+        for count in (1, 65535):
+            with self.subTest(rewrites=count):
+                data["path"] = ["rewrite"] * count + ["fallback"] * (65536 - count)
+                replay = invoke(AVERAGE / "replay.py", stdin=json.dumps(data))
+                self.assertEqual(replay.returncode, 1, replay.stdout)
+                self.assertIn(f"{count}/65536", replay.stderr)
+
+    def test_every_path_label_must_be_valid(self):
+        data = json.loads(invoke(AVERAGE / "generate.py").stdout)
+        for label in ("unknown", None, False):
+            with self.subTest(label=label):
+                data["path"][258] = label
+                replay = invoke(AVERAGE / "replay.py", stdin=json.dumps(data))
+                self.assertEqual(replay.returncode, 1, replay.stdout)
+                self.assertIn("a=1 b=2", replay.stderr)
+                self.assertIn("invalid path", replay.stderr)
+
 
 class WorkspaceTests(unittest.TestCase):
     def setUp(self):

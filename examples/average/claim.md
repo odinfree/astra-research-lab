@@ -15,11 +15,14 @@ domain and reports the first difference.
 
 A second way to look correct and be wrong: a rewrite guarded by a runtime
 check that falls back to the reference. Its outputs match on every input
-even when the new path never executes. The witness therefore records the
-path taken, and the replay rejects a table produced by the fallback alone.
+even when the new path never executes. The replay requires a `rewrite` label
+for every pair. Even one `fallback` leaves the rewrite unchecked on that
+input. Unknown labels fail at the first affected pair.
 
 ## Scope
 
-This is an exhaustive check of one function on a finite domain. It says
+The replay checks the reported labels and values. A table alone cannot
+authenticate how it was produced. Rerun the reviewed generator for a fresh
+check. This is an exhaustive check of one function on a finite domain. It says
 nothing about speed. A count of operations is a prediction. Time measured
 on the target machine is a separate result with its own instrument.

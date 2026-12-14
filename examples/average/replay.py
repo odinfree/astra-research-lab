@@ -13,12 +13,18 @@ def replay(witness):
         raise ValueError("expected 65536 results and 65536 path entries")
     for index, value in enumerate(rows):
         a, b = divmod(index, 256)
+        if path[index] not in ("rewrite", "fallback"):
+            raise ValueError(f"a={a} b={b}: invalid path {path[index]!r}")
         expected = (a + b + 1) // 2
         if type(value) is not int or value != expected:
             raise ValueError(f"a={a} b={b}: expected {expected}, received {value!r}")
-    if "rewrite" not in path:
+    ran = path.count("rewrite")
+    if ran == 0:
         raise ValueError("the rewrite never ran: every result came from the fallback")
-    return path.count("rewrite")
+    if ran != len(rows):
+        a, b = divmod(path.index("fallback"), 256)
+        raise ValueError(f"rewrite covered {ran}/{len(rows)} inputs, first fallback at a={a} b={b}")
+    return ran
 
 
 if __name__ == "__main__":

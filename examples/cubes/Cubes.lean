@@ -7,4 +7,6 @@ theorem cubeImage :
     cubeResidue 0 = 0 ∧ cubeResidue 1 = 1 ∧ cubeResidue 3 = 6 := by
   decide
 
+/-- info: 'cubeImage' depends on axioms: [propext] -/
+#guard_msgs in
 #print axioms cubeImage

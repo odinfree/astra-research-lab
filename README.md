@@ -93,9 +93,10 @@ answers while preserving the histogram, change a bound file, and check
 that installation refuses to overwrite existing files.
 
 [A rounded average without a wider register](examples/average/claim.md)
-shows a value-exact rewrite. The replay covers all 65,536 inputs, reports
-the smallest failing pair for a near miss that differs only on ties, and
-rejects a witness whose results all came from a fallback path.
+shows a value-exact rewrite. The replay checks all 65,536 inputs and reports
+the smallest failing pair for a near miss that differs only on ties. Every
+pair must have the correct value and a valid `rewrite` label. A single
+fallback leaves a gap in coverage.
 
 ```sh
 python3 examples/average/generate.py | python3 examples/average/replay.py
@@ -105,14 +106,21 @@ python3 examples/average/generate.py --floor | python3 examples/average/replay.p
 Expect `PASS | 65536/65536 cases | rewrite path on 65536`, then
 `FAIL | a=0 b=1: expected 1, received 0`.
 
-With Lean 4.22.0 available, check the [finite theorem](examples/cubes/Cubes.lean)
-and inspect its axiom report.
+## Check the proof
+
+With [elan](https://github.com/leanprover/elan) installed, run the same proof
+check as CI from the repository root. The example's local `lean-toolchain`
+selects Lean 4.22.0. The first run may download that version.
 
 ```sh
-lean examples/cubes/Cubes.lean
+cd examples/cubes
+"${ELAN_HOME:-$HOME/.elan}/bin/lean" -DwarningAsError=true Cubes.lean
 ```
 
-The expected dependency is `propext`. The theorem covers the image of
+If Lean 4.22.0 is already on your PATH, you can also use
+`lean -DwarningAsError=true Cubes.lean` from that directory. A successful
+check exits silently. The [proof](examples/cubes/Cubes.lean) checks that
+`cubeImage` depends only on `propext`. The theorem covers the image of
 the cube function on seven residues. The Python check covers one generated
 table. For real research, use the project's pinned toolchain, dependencies
 and axiom policy, including ArkLib where required.

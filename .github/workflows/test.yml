@@ -22,3 +22,22 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python examples/cubes/generate.py | python examples/cubes/replay.py
       - run: python examples/average/generate.py | python examples/average/replay.py
+
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install elan 4.5.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz" | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+      - name: Check cubeImage and its axiom dependencies
+        working-directory: examples/cubes
+        run: |
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lean" -DwarningAsError=true Cubes.lean
